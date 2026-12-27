@@ -1,14 +1,18 @@
 import { useState } from 'react'
-import { Grid, Paper, Typography } from '@mui/material'
+import { Button, Grid, Paper, Typography } from '@mui/material'
 
 import FileUpload from './FileUpload'
 import MarkdownEditor from './MarkdownEditor'
 import MarkdownPreview from './MarkdownPreview'
+import { convertMarkdown } from '../services/conversion.service'
+
 
 export default function ConverterPanel() {
   const [markdown, setMarkdown] = useState('')
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
   const handleFileSelect = (file: File) => {
+    setSelectedFile(file)
     const reader = new FileReader()
 
     reader.onload = () => {
@@ -21,6 +25,24 @@ export default function ConverterPanel() {
 
     reader.readAsText(file)
   }
+const handleConvert = async () => {
+  if (!selectedFile) return
+
+  try {
+    const pdfBlob = await convertMarkdown(selectedFile)
+
+    const url = URL.createObjectURL(pdfBlob)
+
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'converted.pdf'
+    link.click()
+
+    URL.revokeObjectURL(url)
+  } catch (error) {
+    console.error(error)
+  }
+}
 
   return (
     <Paper
@@ -62,6 +84,13 @@ export default function ConverterPanel() {
         </Grid>
 
       </Grid>
+<Button
+  variant="contained"
+  onClick={handleConvert}
+  disabled={!selectedFile}
+>
+  Convert to PDF
+</Button>
     </Paper>
   )
 }
