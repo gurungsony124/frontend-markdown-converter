@@ -13,14 +13,51 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Button,
 } from '@mui/material'
 
 import type { Conversion } from '../../types/conversion'
+import { useDownloadConversion } from '../../hooks/useDownloadConversion'
 
 interface ConversionTableProps {
   data: Conversion[]
 }
 
+export default function ConversionTable({
+  data,
+}: ConversionTableProps) {
+const {mutate:downloadPdf} = useDownloadConversion()
+   const handleDownload = (
+    id: string,
+    filename: string
+  ) => {
+    downloadPdf(id, {
+      onSuccess: (blob) => {
+        const url = URL.createObjectURL(blob)
+
+        const link = document.createElement('a')
+
+        link.href = url
+
+        link.download = filename.replace(
+          /\.(md|markdown)$/i,
+          '.pdf'
+        )
+
+        document.body.appendChild(link)
+
+        link.click()
+
+        link.remove()
+
+        URL.revokeObjectURL(url)
+      },
+
+      onError: (error) => {
+        console.error('Download failed:', error)
+      },
+    })
+  }
 const features = tableFeatures({})
 const columns: ColumnDef<typeof features,Conversion>[] = [
   {
@@ -63,11 +100,26 @@ const columns: ColumnDef<typeof features,Conversion>[] = [
     const date = new Date(getValue<string>())
     return date.toISOString().split('T')[0]
   },     },
-]
+  {
+    accessorKey:'Actions',
+    header: 'Action',
+     cell: ({ row }) => {
+    const conversion = row.original
 
-export default function ConversionTable({
-  data,
-}: ConversionTableProps) {
+    return (
+      <Button
+       onClick={() =>
+          handleDownload(
+            conversion.id,
+            conversion.filename
+          )
+        }      >
+        Download
+      </Button>
+    )
+  },
+  }
+]
   const table = useTable({
     features,
     data,

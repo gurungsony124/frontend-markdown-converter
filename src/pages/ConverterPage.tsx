@@ -1,7 +1,6 @@
 import { Container, Typography } from '@mui/material'
 import ConverterPanel from '../components/ConverterPanel'
 import ConversionHistory from '../components/ConversionHistory'
-import ConversionTable from '../components/Table/ConverstionTable'
 
 export default function ConverterPage() {
   return (
