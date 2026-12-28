@@ -1,0 +1,112 @@
+import {
+  flexRender,
+  tableFeatures,
+  useTable,
+  type ColumnDef,
+} from '@tanstack/react-table'
+
+import {
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from '@mui/material'
+
+import type { Conversion } from '../../types/conversion'
+
+interface ConversionTableProps {
+  data: Conversion[]
+}
+
+const features = tableFeatures({})
+const columns: ColumnDef<typeof features,Conversion>[] = [
+  {
+    accessorKey: 'filename',
+    header: 'Filename',
+  },
+
+  {
+    accessorKey: 'original_size',
+    header: 'Original Size',
+    cell:(info:any):any=>(
+     info.getValue()
+    )
+  },
+
+  {
+    accessorKey: 'pdf_size',
+    header: 'PDF Size',
+     },
+
+  {
+    accessorKey: 'compressed_size',
+    header: 'Compressed Size',
+      },
+
+  {
+    accessorKey: 'compressed_ratio',
+    header: 'Compression Ratio',
+     },
+
+  {
+    accessorKey: 'status',
+    header: 'Status',
+  },
+
+  {
+    accessorKey: 'created_at',
+    header: 'Created At',
+     cell: ({ getValue }) => {
+    const date = new Date(getValue<string>())
+    return date.toISOString().split('T')[0]
+  },     },
+]
+
+export default function ConversionTable({
+  data,
+}: ConversionTableProps) {
+  const table = useTable({
+    features,
+    data,
+    columns,
+  })
+
+  return (
+    <TableContainer component={Paper}>
+      <Table>
+        <TableHead>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id}>
+              {headerGroup.headers.map((header) => (
+                <TableCell key={header.id}>
+                  {flexRender(
+                    header.column.columnDef.header,
+                    header.getContext()
+                  )}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableHead>
+
+        <TableBody>
+          {table.getRowModel().rows.map((row) => (
+            <TableRow key={row.id}>
+              {row.getAllCells().map((cell) => (
+                <TableCell key={cell.id}>
+                  {flexRender(
+                    cell.column.columnDef.cell,
+                    cell.getContext()
+                  )}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )
+}

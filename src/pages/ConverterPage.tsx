@@ -1,5 +1,7 @@
 import { Container, Typography } from '@mui/material'
 import ConverterPanel from '../components/ConverterPanel'
+import ConversionHistory from '../components/ConversionHistory'
+import ConversionTable from '../components/Table/ConverstionTable'
 
 export default function ConverterPage() {
   return (
@@ -20,7 +22,9 @@ export default function ConverterPage() {
         Convert your Markdown content into a PDF document.
       </Typography>
 
-      <ConverterPanel />
+      <ConverterPanel /> 
+      <ConversionHistory/>
+      
     </Container>
   )
 }
