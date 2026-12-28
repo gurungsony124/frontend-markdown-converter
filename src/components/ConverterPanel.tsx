@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Grid, Paper, Typography } from '@mui/material'
+import { Button, Grid, Paper, Typography,Box } from '@mui/material'
 
 import FileUpload from './FileUpload'
 import MarkdownEditor from './MarkdownEditor'
@@ -34,13 +34,20 @@ const handleConvert = async () => {
     const url = URL.createObjectURL(pdfBlob)
 
     const link = document.createElement('a')
+
     link.href = url
-    link.download = 'converted.pdf'
+    link.download = selectedFile.name.replace(
+      /\.(md|markdown)$/i,
+      '.pdf'
+    )
+
+    document.body.appendChild(link)
     link.click()
+    link.remove()
 
     URL.revokeObjectURL(url)
   } catch (error) {
-    console.error(error)
+    console.error('PDF conversion failed:', error)
   }
 }
 
@@ -57,13 +64,23 @@ const handleConvert = async () => {
         {/* Left side */}
         <Grid size={{ xs: 12, md: 6 }}>
           <FileUpload onFileSelect={handleFileSelect} />
-
-          <Typography
+         <Box sx={{display:"flex", justifyContent:"space-between", alignItems:"center"}}>
+           <Typography
             variant="h6"
             sx={{ mt: 4, mb: 2 }}
-          >
+           >
             Edit Markdown
-          </Typography>
+           </Typography>
+       <Button
+        variant="contained"
+        onClick={handleConvert}
+        disabled={!selectedFile}
+        >
+         Convert to PDF
+        </Button>
+
+          </Box>
+         
 
           <MarkdownEditor
             value={markdown}
@@ -84,13 +101,6 @@ const handleConvert = async () => {
         </Grid>
 
       </Grid>
-<Button
-  variant="contained"
-  onClick={handleConvert}
-  disabled={!selectedFile}
->
-  Convert to PDF
-</Button>
-    </Paper>
+        </Paper>
   )
 }
