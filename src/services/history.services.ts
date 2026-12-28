@@ -11,3 +11,8 @@ export async function downloadConversion(id:string) {
   })
   return response.data
 }
+
+export async function deleteConversion(id:string){
+   const response = await api.delete(`api/conversion-delete/${id}`)
+   return response.data
+}

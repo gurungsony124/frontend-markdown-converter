@@ -17,7 +17,7 @@ import {
 } from '@mui/material'
 
 import type { Conversion } from '../../types/conversion'
-import { useDownloadConversion } from '../../hooks/useDownloadConversion'
+import { useDeleteConversion, useDownloadConversion } from '../../hooks/useDownloadConversion'
 
 interface ConversionTableProps {
   data: Conversion[]
@@ -58,6 +58,7 @@ const {mutate:downloadPdf} = useDownloadConversion()
       },
     })
   }
+ const {mutate:deletePdf} =useDeleteConversion() 
 const features = tableFeatures({})
 const columns: ColumnDef<typeof features,Conversion>[] = [
   {
@@ -107,6 +108,7 @@ const columns: ColumnDef<typeof features,Conversion>[] = [
     const conversion = row.original
 
     return (
+    <>
       <Button
        onClick={() =>
           handleDownload(
@@ -116,6 +118,10 @@ const columns: ColumnDef<typeof features,Conversion>[] = [
         }      >
         Download
       </Button>
+      <Button onClick={()=> deletePdf(conversion.id)}>
+              Delete
+      </Button>
+      </>
     )
   },
   }
