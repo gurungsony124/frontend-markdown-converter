@@ -18,6 +18,7 @@ import {
 
 import type { Conversion } from '../../types/conversion'
 import { useDeleteConversion, useDownloadConversion } from '../../hooks/useDownloadConversion'
+import { useSnackbar } from '../../hooks/useSnackbar'
 
 interface ConversionTableProps {
   data: Conversion[]
@@ -26,13 +27,17 @@ interface ConversionTableProps {
 export default function ConversionTable({
   data,
 }: ConversionTableProps) {
-const {mutate:downloadPdf} = useDownloadConversion()
+  const { showSnackbar } = useSnackbar()
+   const {mutate:downloadPdf} = useDownloadConversion()
+   const {mutate:deletePdf} =useDeleteConversion()
+
    const handleDownload = (
     id: string,
     filename: string
   ) => {
     downloadPdf(id, {
       onSuccess: (blob) => {
+        
         const url = URL.createObjectURL(blob)
 
         const link = document.createElement('a')
@@ -51,14 +56,34 @@ const {mutate:downloadPdf} = useDownloadConversion()
         link.remove()
 
         URL.revokeObjectURL(url)
-      },
+             },
 
       onError: (error) => {
         console.error('Download failed:', error)
+        showSnackbar(
+  'Failed to download PDF',
+  'error'
+)
       },
     })
   }
- const {mutate:deletePdf} =useDeleteConversion() 
+ const handleDelete = (id: string) => {
+  deletePdf(id, {
+    onSuccess: () => {
+      showSnackbar(
+        'Conversion deleted successfully',
+        'success'
+      )
+    },
+
+    onError: () => {
+      showSnackbar(
+        'Failed to delete conversion',
+        'error'
+      )
+    },
+  })
+}
 const features = tableFeatures({})
 const columns: ColumnDef<typeof features,Conversion>[] = [
   {
@@ -118,7 +143,7 @@ const columns: ColumnDef<typeof features,Conversion>[] = [
         }      >
         Download
       </Button>
-      <Button onClick={()=> deletePdf(conversion.id)}>
+      <Button onClick={()=> handleDelete(conversion.id)}>
               Delete
       </Button>
       </>

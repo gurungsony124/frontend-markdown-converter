@@ -5,14 +5,13 @@ import FileUpload from './FileUpload'
 import MarkdownEditor from './MarkdownEditor'
 import MarkdownPreview from './MarkdownPreview'
 import { convertMarkdown } from '../services/conversion.service'
-
-
+import { useSnackbar } from '../hooks/useSnackbar'
 
 export default function ConverterPanel() {
+  const {showSnackbar} = useSnackbar()
   const [markdown, setMarkdown] = useState('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-
-  const handleFileSelect = (file: File) => {
+   const handleFileSelect = (file: File) => {
     setSelectedFile(file)
     const reader = new FileReader()
 
@@ -30,7 +29,8 @@ const handleConvert = async () => {
   if (!selectedFile) return
 
   try {
-    const pdfBlob = await convertMarkdown(selectedFile)
+    const markdownFile = new File([markdown], selectedFile.name, { type: 'text/markdown' })
+    const pdfBlob = await convertMarkdown(markdownFile)
 
     const url = URL.createObjectURL(pdfBlob)
 
@@ -47,12 +47,20 @@ const handleConvert = async () => {
     link.remove()
 
     URL.revokeObjectURL(url)
+      showSnackbar(
+      'PDF converted successfully',
+      'success')
   } catch (error) {
     console.error('PDF conversion failed:', error)
-  }
+       showSnackbar(
+      'Failed to convert Markdown to PDF',
+      'error'
+    )
+        }
 }
 
   return (
+    <>
     <Paper
       sx={{
         p: 3,
@@ -104,5 +112,7 @@ const handleConvert = async () => {
       </Grid>
   
         </Paper>
+  
+  </>
   )
 }
